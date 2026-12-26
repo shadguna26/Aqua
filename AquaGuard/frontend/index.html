@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="te" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ఆక్వాగార్డ్ - స్మార్ట్ నీటి పర్యవేక్షణ కేంద్రం</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("aquaguard_theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var theme = saved === "dark" || saved === "light" ? saved : (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Ambient Environmental Backdrop -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-caustics"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" class="brand-svg">
+          <defs>
+            <linearGradient id="dropGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="var(--aqua)" />
+              <stop offset="100%" stop-color="var(--blue)" />
+            </linearGradient>
+          </defs>
+          <path d="M20 4 C20 4 9 17.5 9 25.2 C9 31.3 13.9 36 20 36 C26.1 36 31 31.3 31 25.2 C31 17.5 20 4 20 4 Z" fill="url(#dropGrad)" />
+          <path d="M13.5 24.5 Q16.8 21.5 20 24.5 T26.5 24.5" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+        </svg>
+      </div>
+      <div>
+        <h1>ఆక్వాగార్డ్</h1>
+        <p>స్మార్ట్ చెరువు నీటి పర్యవేక్షణ కేంద్రం</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <div id="connectionBadge" class="connection grey" role="status" aria-live="polite">
+        <span class="dot"></span>
+        <span id="connectionText">కనెక్షన్ తనిఖీ అవుతోంది</span>
+      </div>
+
+      <div class="updated">
+        <span>చివరిగా నవీకరించినది</span>
+        <strong id="lastUpdated">--</strong>
+      </div>
+
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="పగలు మరియు రాత్రి మోడ్ మార్చండి" aria-pressed="false" title="పగలు / రాత్రి మోడ్">
+        <span class="theme-track">
+          <span class="theme-icon sun" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4.5"></circle>
+              <line x1="12" y1="2" x2="12" y2="4.5"></line>
+              <line x1="12" y1="19.5" x2="12" y2="22"></line>
+              <line x1="4.22" y1="4.22" x2="5.98" y2="5.98"></line>
+              <line x1="18.02" y1="18.02" x2="19.78" y2="19.78"></line>
+              <line x1="2" y1="12" x2="4.5" y2="12"></line>
+              <line x1="19.5" y1="12" x2="22" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.98" y2="18.02"></line>
+              <line x1="18.02" y1="5.98" x2="19.78" y2="4.22"></line>
+            </svg>
+          </span>
+          <span class="theme-icon moon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
+          <span class="theme-thumb"></span>
+        </span>
+      </button>
+
+      <button id="settingsButton" class="icon-button" title="పరిమితుల అమరిక" aria-label="పరిమితుల అమరిక">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <!-- Status & Voice Command Banner -->
+    <section id="statusCard" class="status-card status-grey">
+      <div class="status-icon-wrap">
+        <div class="status-ring" aria-hidden="true"></div>
+        <div class="status-icon" id="statusIcon">●</div>
+      </div>
+      <div class="status-copy">
+        <div class="status-meta-row">
+          <span class="status-eyebrow">ప్రత్యక్ష పర్యవేక్షణ స్థితి</span>
+          <span id="stageLine" class="stage-line"></span>
+        </div>
+        <h2 id="statusHeading">రీడింగ్ కోసం వేచి ఉంది</h2>
+        <p id="statusMessage">సెన్సార్ నుంచి సమాచారం కోసం ఎదురు చూస్తున్నాము.</p>
+        <div class="stage-pipeline" id="stagePipeline" aria-label="ESP32 పంపు మరియు సెన్సార్ దశలు">
+          <span class="stage-pill" data-stage="READING">రీడింగ్</span>
+          <span class="stage-pill" data-stage="DRAIN_SAMPLE">నమూనా తొలగింపు</span>
+          <span class="stage-pill" data-stage="RINSE">శుభ్రత</span>
+          <span class="stage-pill" data-stage="DRAIN_RINSE">నీటి తొలగింపు</span>
+          <span class="stage-pill" data-stage="DONE">పూర్తి</span>
+        </div>
+      </div>
+      <div class="voice-controls">
+        <button id="enableVoice" class="control-button primary">🔊 కాలాన్ని ప్రారంభించండి</button>
+        <button id="muteVoice" class="control-button" title="మాటను నిలిపివేయండి">🔇 మ్యూట్</button>
+        <button id="replayVoice" class="control-button" title="మళ్లీ వినండి">↻ మళ్లీ వినండి</button>
+      </div>
+    </section>
+
+    <!-- Central Interactive Environmental & Human Water Monitoring Scene -->
+    <section id="waterHabitat" class="habitat-panel state-grey" aria-label="ప్రత్యక్ష నీటి పర్యావరణ దృశ్యం">
+      <div class="habitat-visual">
+        <svg id="pondSceneSvg" viewBox="0 0 820 270" class="pond-scene-svg" role="img" aria-label="చెరువు నీటి పర్యవేక్షణ కేంద్రం మరియు నిపుణుల పరిశీలన">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" class="sky-stop-top" />
+              <stop offset="100%" class="sky-stop-bottom" />
+            </linearGradient>
+            <linearGradient id="waterSurfaceGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" class="water-stop-top" />
+              <stop offset="100%" class="water-stop-bottom" />
+            </linearGradient>
+            <linearGradient id="waterDeepGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" class="water-deep-top" />
+              <stop offset="100%" class="water-deep-bottom" />
+            </linearGradient>
+            <linearGradient id="sunBeamGrad" x1="0.2" y1="0" x2="0.8" y2="1">
+              <stop offset="0%" stop-color="var(--beam-color)" stop-opacity="0.38" />
+              <stop offset="100%" stop-color="var(--beam-color)" stop-opacity="0" />
+            </linearGradient>
+            <clipPath id="waterClip">
+              <rect x="0" y="138" width="820" height="132" rx="0" />
+            </clipPath>
+          </defs>
+
+          <!-- Atmospheric Sky -->
+          <rect x="0" y="0" width="820" height="145" fill="url(#skyGrad)" />
+
+          <!-- Celestial Body (Sun in Day / Moon + Stars in Night) -->
+          <g class="celestial-day">
+            <circle cx="690" cy="46" r="24" class="sun-core" />
+            <circle cx="690" cy="46" r="38" class="sun-halo" />
+            <polygon points="650,60 730,60 790,260 540,260" fill="url(#sunBeamGrad)" class="sun-beams" />
+          </g>
+          <g class="celestial-night">
+            <circle cx="695" cy="46" r="18" class="moon-core" />
+            <circle cx="702" cy="41" r="15" class="moon-cutout" />
+            <circle cx="110" cy="30" r="1.5" class="star s1" />
+            <circle cx="215" cy="22" r="1.2" class="star s2" />
+            <circle cx="340" cy="38" r="1.6" class="star s3" />
+            <circle cx="485" cy="25" r="1.3" class="star s4" />
+            <circle cx="595" cy="34" r="1.5" class="star s5" />
+          </g>
+
+          <!-- Distant Environmental Horizon & Foliage -->
+          <path d="M0 138 Q120 112 260 132 T530 128 T820 136 L820 148 L0 148 Z" class="horizon-hills" />
+          <g class="reed-cluster" opacity="0.72">
+            <path d="M46 142 Q42 110 50 88" fill="none" stroke="var(--reed-color)" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M56 142 Q60 114 54 96" fill="none" stroke="var(--reed-color)" stroke-width="2" stroke-linecap="round" />
+            <path d="M768 142 Q764 112 773 92" fill="none" stroke="var(--reed-color)" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M778 142 Q783 118 776 98" fill="none" stroke="var(--reed-color)" stroke-width="2" stroke-linecap="round" />
+          </g>
+
+          <!-- Pond Water Cross-Section -->
+          <g clip-path="url(#waterClip)">
+            <rect x="0" y="138" width="820" height="132" fill="url(#waterDeepGrad)" />
+            <!-- Back Wave -->
+            <path class="wave-back" d="M-40 146 Q35 136 110 146 T260 146 T410 146 T560 146 T710 146 T860 146 L860 270 L-40 270 Z" fill="url(#waterSurfaceGrad)" opacity="0.6" />
+            <!-- Front Wave -->
+            <path class="wave-front" d="M-40 150 Q45 141 130 150 T300 150 T470 150 T640 150 T810 150 T980 150 L980 270 L-40 270 Z" fill="url(#waterSurfaceGrad)" opacity="0.88" />
+
+            <!-- Underwater Light Caustics -->
+            <path d="M280 155 L250 265 M360 155 L340 265 M510 155 L535 265" stroke="var(--caustic-stroke)" stroke-width="14" stroke-linecap="round" opacity="0.16" class="caustic-rays" />
+
+            <!-- Rising Micro-Bubbles -->
+            <g class="water-bubbles">
+              <circle cx="315" cy="235" r="3.2" class="bubble b1" />
+              <circle cx="332" cy="248" r="2.1" class="bubble b2" />
+              <circle cx="448" cy="230" r="3.5" class="bubble b3" />
+              <circle cx="465" cy="252" r="2.4" class="bubble b4" />
+              <circle cx="595" cy="240" r="2.8" class="bubble b5" />
+              <circle cx="612" cy="256" r="1.9" class="bubble b6" />
+            </g>
+
+            <!-- Suspended Particles (visible in warning/critical/turbid states) -->
+            <g class="turbidity-particles">
+              <circle cx="290" cy="192" r="2.6" /><circle cx="375" cy="215" r="3.1" />
+              <circle cx="430" cy="184" r="2.2" /><circle cx="520" cy="222" r="2.9" />
+              <circle cx="635" cy="196" r="2.5" /><circle cx="695" cy="230" r="3.0" />
+            </g>
+          </g>
+
+          <!-- Wooden / Composite Monitoring Dock -->
+          <g class="monitoring-dock">
+            <rect x="115" y="132" width="12" height="128" rx="2" class="dock-pillar" />
+            <rect x="242" y="132" width="12" height="128" rx="2" class="dock-pillar" />
+            <rect x="78" y="122" width="210" height="14" rx="4" class="dock-deck" />
+            <line x1="84" y1="126" x2="280" y2="126" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+          </g>
+
+          <!-- Smart ESP32 Water Monitoring Station on Dock -->
+          <g class="monitoring-station" id="monitoringStation">
+            <!-- Mast & Telemetry Housing -->
+            <rect x="246" y="54" width="10" height="68" rx="3" class="station-pole" />
+            <rect x="228" y="42" width="46" height="32" rx="7" class="station-box" />
+            <rect x="235" y="48" width="32" height="14" rx="3" class="station-screen" />
+            <!-- Status Beacon -->
+            <circle cx="251" cy="34" r="5.5" class="station-beacon" />
+            <circle cx="251" cy="34" r="12" class="station-beacon-ring" />
+            <!-- Telemetry Signal Arcs -->
+            <path d="M262 28 Q270 20 278 28" fill="none" stroke="var(--status-accent)" stroke-width="1.8" stroke-linecap="round" class="signal-arc arc-1" />
+            <path d="M258 23 Q270 12 282 23" fill="none" stroke="var(--status-accent)" stroke-width="1.6" stroke-linecap="round" class="signal-arc arc-2" />
+
+            <!-- Submerged Sensor Probe & L298N Pump Intake Pipe -->
+            <path d="M251 74 L251 122 L292 122 L292 212" fill="none" stroke="var(--pipe-color)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Pump Flow Animation Inside Pipe (active during cleaning) -->
+            <path d="M251 74 L251 122 L292 122 L292 212" fill="none" stroke="var(--aqua)" stroke-width="3" stroke-dasharray="6 8" stroke-linecap="round" class="pipe-flow" />
+            <!-- Sensor Probe Head -->
+            <rect x="284" y="206" width="16" height="26" rx="5" class="probe-head" />
+            <circle cx="292" cy="222" r="4" class="probe-led" />
+            <!-- Probe Ripple Rings -->
+            <ellipse cx="292" cy="148" rx="18" ry="4.5" fill="none" stroke="var(--status-accent)" stroke-width="1.5" class="probe-ripple r1" />
+            <ellipse cx="292" cy="148" rx="32" ry="7" fill="none" stroke="var(--status-accent)" stroke-width="1.2" class="probe-ripple r2" />
+          </g>
+
+          <!-- Realistic Field Environmentalist / Analyst Character -->
+          <g class="human-analyst" id="humanAnalyst" transform="translate(135, 36)">
+            <!-- Shadow on Dock -->
+            <ellipse cx="32" cy="88" rx="22" ry="4" fill="rgba(0,0,0,0.22)" />
+            <!-- Legs (Trousers) -->
+            <path d="M24 54 L20 86 L27 86 L31 56 Z" class="human-pants" />
+            <path d="M35 54 L39 86 L46 86 L41 56 Z" class="human-pants" />
+            <!-- Field Boots -->
+            <rect x="17" y="83" width="12" height="5" rx="2" class="human-boots" />
+            <rect x="38" y="83" width="12" height="5" rx="2" class="human-boots" />
+            <!-- Torso & Safety/Field Vest -->
+            <path d="M19 26 Q32 23 45 26 L47 56 L17 56 Z" class="human-shirt" />
+            <path d="M21 26 L29 26 L29 55 L18 55 Z" class="human-vest" />
+            <path d="M36 26 L44 26 L46 55 L36 55 Z" class="human-vest" />
+            <!-- Reflective Vest Stripes -->
+            <line x1="19" y1="44" x2="29" y2="44" stroke="#a5f3fc" stroke-width="2" opacity="0.85" />
+            <line x1="36" y1="44" x2="45" y2="44" stroke="#a5f3fc" stroke-width="2" opacity="0.85" />
+            <!-- Head & Hair -->
+            <circle cx="32" cy="14" r="9.5" class="human-skin" />
+            <path d="M22.5 13 C22.5 5.5 41.5 5.5 41.5 13 C40 9 25 9 22.5 13 Z" class="human-hair" />
+            <!-- Arm Holding Diagnostic Tablet / Sample Probe -->
+            <g class="human-arm-group">
+              <path d="M43 29 L62 41 L58 47 L40 36 Z" class="human-shirt" />
+              <!-- Hand & Smart Analyzer Tablet -->
+              <circle cx="62" cy="43" r="3.5" class="human-skin" />
+              <rect x="59" y="34" width="15" height="11" rx="2" transform="rotate(-14 66 39)" class="analyst-tablet" />
+              <rect x="61" y="36" width="11" height="7" rx="1" transform="rotate(-14 66 39)" class="analyst-screen" />
+            </g>
+            <!-- Sampling Dropper / Inspection Beam (activates on inspect click) -->
+            <line x1="72" y1="44" x2="112" y2="108" stroke="var(--aqua)" stroke-width="1.5" stroke-dasharray="4 4" class="scan-laser" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="habitat-overlay-info">
+        <div class="habitat-chip-row">
+          <span class="habitat-badge" id="habitatQualityBadge">సెన్సార్ ఆధారిత నీటి స్థితి</span>
+          <button type="button" id="inspectSampleBtn" class="inspect-btn">
+            <span class="inspect-dot"></span>
+            నమూనా పరిశీలన
+          </button>
+        </div>
+        <div class="habitat-metrics-strip">
+          <div class="mini-metric">
+            <span>pH</span>
+            <strong id="heroPh">--</strong>
+          </div>
+          <div class="mini-metric">
+            <span>మసక</span>
+            <strong id="heroTurbidity">--</strong>
+          </div>
+          <div class="mini-metric">
+            <span>TDS</span>
+            <strong id="heroTds">--</strong>
+          </div>
+        </div>
+        <p class="habitat-note" id="habitatNote">pH, మసక స్థాయి మరియు TDS సెన్సార్ల ఆధారంగా ప్రత్యక్ష పర్యవేక్షణ. (తాగునీటి నిర్ధారణ కాదు)</p>
+      </div>
+    </section>
+
+    <!-- Sensor Cards with Circular Gauges & Expandable Details -->
+    <section class="sensor-grid" aria-label="సెన్సార్ రీడింగ్స్">
+      <article class="sensor-card" id="phCard">
+        <div class="sensor-top">
+          <div class="sensor-heading">
+            <span class="sensor-icon blue">H₂O</span>
+            <div>
+              <h3>నీటి స్వభావం</h3>
+              <p>పుల్లగా లేదా క్షారంగా ఉందా</p>
+            </div>
+          </div>
+          <div class="gauge-wrap" aria-hidden="true">
+            <svg viewBox="0 0 64 64" class="gauge-svg">
+              <circle cx="32" cy="32" r="26" class="gauge-track"></circle>
+              <circle cx="32" cy="32" r="26" class="gauge-fill blue" id="phGauge"></circle>
+            </svg>
+            <span class="gauge-pct" id="phPct">--</span>
+          </div>
+        </div>
+        <div class="reading"><strong id="phValue">--</strong><span>pH</span></div>
+        <div class="sensor-footer">
+          <div id="phState" class="sensor-state grey">రీడింగ్ కోసం ఎదురు చూస్తోంది</div>
+          <button type="button" class="details-toggle" data-target="phDetails" aria-expanded="false">వివరాలు ▾</button>
+        </div>
+        <div class="sensor-details" id="phDetails" hidden>
+          <p id="phThresholdInfo">పరిమితులు ఇంకా సెట్ చేయలేదు.</p>
+        </div>
+      </article>
+
+      <article class="sensor-card" id="turbidityCard">
+        <div class="sensor-top">
+          <div class="sensor-heading">
+            <span class="sensor-icon aqua">≈</span>
+            <div>
+              <h3>నీటి మసక స్థాయి</h3>
+              <p>నీరు ఎంత మసకగా లేదా మురికిగా ఉంది</p>
+            </div>
+          </div>
+          <div class="gauge-wrap" aria-hidden="true">
+            <svg viewBox="0 0 64 64" class="gauge-svg">
+              <circle cx="32" cy="32" r="26" class="gauge-track"></circle>
+              <circle cx="32" cy="32" r="26" class="gauge-fill aqua" id="turbidityGauge"></circle>
+            </svg>
+            <span class="gauge-pct" id="turbidityPct">--</span>
+          </div>
+        </div>
+        <div class="reading"><strong id="turbidityValue">--</strong><span id="turbidityUnit">సెన్సార్ చదువు</span></div>
+        <div class="sensor-footer">
+          <div id="turbidityState" class="sensor-state grey">రీడింగ్ కోసం ఎదురు చూస్తోంది</div>
+          <button type="button" class="details-toggle" data-target="turbidityDetails" aria-expanded="false">వివరాలు ▾</button>
+        </div>
+        <div class="sensor-details" id="turbidityDetails" hidden>
+          <p id="turbidityThresholdInfo">పరిమితులు ఇంకా సెట్ చేయలేదు.</p>
+        </div>
+      </article>
+
+      <article class="sensor-card" id="tdsCard">
+        <div class="sensor-top">
+          <div class="sensor-heading">
+            <span class="sensor-icon green">◌</span>
+            <div>
+              <h3>నీటిలో కరిగిన పదార్థాలు</h3>
+              <p>లవణాలు మరియు ఇతర కరిగిన పదార్థాలు</p>
+            </div>
+          </div>
+          <div class="gauge-wrap" aria-hidden="true">
+            <svg viewBox="0 0 64 64" class="gauge-svg">
+              <circle cx="32" cy="32" r="26" class="gauge-track"></circle>
+              <circle cx="32" cy="32" r="26" class="gauge-fill green" id="tdsGauge"></circle>
+            </svg>
+            <span class="gauge-pct" id="tdsPct">--</span>
+          </div>
+        </div>
+        <div class="reading"><strong id="tdsValue">--</strong><span id="tdsUnit">సెన్సార్ చదువు</span></div>
+        <div class="sensor-footer">
+          <div id="tdsState" class="sensor-state grey">రీడింగ్ కోసం ఎదురు చూస్తోంది</div>
+          <button type="button" class="details-toggle" data-target="tdsDetails" aria-expanded="false">వివరాలు ▾</button>
+        </div>
+        <div class="sensor-details" id="tdsDetails" hidden>
+          <p id="tdsThresholdInfo">పరిమితులు ఇంకా సెట్ చేయలేదు.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Lower Analytics, Alerts & AI Assistant Grid -->
+    <section class="lower-grid">
+      <article class="panel history-panel">
+        <div class="panel-heading">
+          <div>
+            <h3>రీడింగ్ మార్పులు</h3>
+            <p>తాజా గమనించిన చరిత్ర</p>
+          </div>
+          <span class="live-tag"><span class="pulse-dot"></span>ప్రత్యక్షం</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="historyChart" aria-label="సెన్సార్ రీడింగ్ చరిత్ర"></canvas>
+          <div id="chartTooltip" class="chart-tooltip" hidden></div>
+        </div>
+        <div class="legend">
+          <span><i class="blue-line"></i>pH</span>
+          <span><i class="aqua-line"></i>మసక</span>
+          <span><i class="green-line"></i>కరిగిన పదార్థాలు</span>
+        </div>
+      </article>
+
+      <article class="panel alerts-panel">
+        <div class="panel-heading">
+          <div>
+            <h3>ఇటీవలి హెచ్చరికలు</h3>
+            <p>స్థితి మార్పుల సమాచారం</p>
+          </div>
+        </div>
+        <div id="alertsList" class="alerts-list">
+          <p class="empty">ఇంకా హెచ్చరికలు లేవు.</p>
+        </div>
+      </article>
+
+      <article class="panel chat-panel">
+        <div class="panel-heading chat-heading">
+          <div>
+            <h3>ఆక్వాగార్డ్ సహాయకుడు</h3>
+            <p>తెలుగులో ప్రశ్న అడగండి</p>
+          </div>
+          <button id="clearChat" class="text-button">సమాధానాలను తొలగించు</button>
+        </div>
+        <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+        <div class="chat-compose">
+          <button id="micButton" class="mic-button" title="మాటతో ప్రశ్న అడగండి" aria-label="మాటతో ప్రశ్న అడగండి">🎙</button>
+          <input id="chatInput" type="text" placeholder="ఉదా: నా చెరువు పరిస్థితి ఎలా ఉంది?" autocomplete="off">
+          <button id="sendChat" class="send-button">పంపండి</button>
+        </div>
+        <div id="listeningState" class="listening-state"></div>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="settingsDialog">
+    <form id="settingsForm" method="dialog">
+      <div class="dialog-heading">
+        <div>
+          <h2>నీటి పరిమితులు</h2>
+          <p>ఈ విలువలను ధృవీకరించిన ఆక్వాకల్చర్ మార్గదర్శకం మరియు సెన్సార్ క్రమాంకనం ఆధారంగా సెట్ చేయండి.</p>
+        </div>
+        <button type="button" id="closeSettings" class="icon-button" aria-label="మూసివేయి">×</button>
+      </div>
+      <div class="settings-grid">
+        <fieldset>
+          <legend>pH</legend>
+          <label>సాధారణ కనిష్టం <input name="ph_normal_min" type="number" step="0.1"></label>
+          <label>సాధారణ గరిష్టం <input name="ph_normal_max" type="number" step="0.1"></label>
+          <label>ప్రమాద కనిష్టం <input name="ph_critical_min" type="number" step="0.1"></label>
+          <label>ప్రమాద గరిష్టం <input name="ph_critical_max" type="number" step="0.1"></label>
+        </fieldset>
+        <fieldset>
+          <legend>నీటి మసక</legend>
+          <label>సాధారణ కనిష్టం <input name="turbidity_normal_min" type="number" step="0.1"></label>
+          <label>సాధారణ గరిష్టం <input name="turbidity_normal_max" type="number" step="0.1"></label>
+          <label>ప్రమాద కనిష్టం <input name="turbidity_critical_min" type="number" step="0.1"></label>
+          <label>ప్రమాద గరిష్టం <input name="turbidity_critical_max" type="number" step="0.1"></label>
+          <label>యూనిట్ <input name="turbidity_unit" type="text" placeholder="సెన్సార్ చదువు"></label>
+        </fieldset>
+        <fieldset>
+          <legend>కరిగిన పదార్థాలు (TDS)</legend>
+          <label>సాధారణ కనిష్టం <input name="tds_normal_min" type="number" step="1"></label>
+          <label>సాధారణ గరిష్టం <input name="tds_normal_max" type="number" step="1"></label>
+          <label>ప్రమాద కనిష్టం <input name="tds_critical_min" type="number" step="1"></label>
+          <label>ప్రమాద గరిష్టం <input name="tds_critical_max" type="number" step="1"></label>
+          <label>యూనిట్ <input name="tds_unit" type="text" placeholder="ppm మాత్రమే ధృవీకరించి ఉంటే"></label>
+        </fieldset>
+      </div>
+      <div class="backend-setting">
+        <label>బ్యాక్‌ఎండ్ చిరునామా</label>
+        <input id="backendUrl" type="text" placeholder="http://192.168.1.10:5000">
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="cancelSettings" class="control-button">రద్దు</button>
+        <button type="submit" class="control-button primary">సేవ్ చేయి</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>
